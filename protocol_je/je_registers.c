@@ -98,8 +98,8 @@ void proto_register_mcje() {
         // JE dissector data types
         DEFINE_HF(hf_packet_length_je, "Packet Length", "mcje.packet_length", UINT32, DEC)
         DEFINE_HF(hf_packet_data_length_je, "Packet Data Length", "mcje.packet_data_length", UINT32, DEC)
-        DEFINE_HF(hf_packet_id_je, "Packet ID", "mcjeje.packet_id", UINT8, HEX)
-        DEFINE_HF(hf_packet_name_je, "Packet Name", "mcjeje.packet_name", STRING, NONE)
+        DEFINE_HF(hf_packet_id_je, "Packet ID", "mcje.packet_id", UINT8, HEX)
+        DEFINE_HF(hf_packet_name_je, "Packet Name", "mcje.packet_name", STRING, NONE)
         DEFINE_HF(hf_unknown_packet_je, "Unknown Packet", "mcje.unknown_packet", STRING, NONE)
     };
     proto_register_field_array(proto_mcje, hf_je, array_length(hf_je));
