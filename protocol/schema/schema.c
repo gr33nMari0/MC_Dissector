@@ -70,7 +70,7 @@ DISSECT_PROTOCOL(i32) {
 
 DISSECT_PROTOCOL(i64) {
     int64_t i64 = tvb_get_int64(tvb, offset, dissector->settings->endian);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%ld", i64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GINT64_FORMAT, i64);
     if (tree)
         add_name(
             proto_tree_add_int64(tree, dissector->settings->hf_indexes[hf_int64], tvb, offset, 8, i64),
@@ -110,7 +110,7 @@ DISSECT_PROTOCOL(u32) {
 
 DISSECT_PROTOCOL(u64) {
     uint64_t u64 = tvb_get_uint64(tvb, offset, dissector->settings->endian);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%lu", u64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GUINT64_FORMAT, u64);
     if (tree)
         add_name(
             proto_tree_add_uint64(tree, dissector->settings->hf_indexes[hf_uint64], tvb, offset, 8, u64),
@@ -150,7 +150,7 @@ DISSECT_PROTOCOL(h32) {
 
 DISSECT_PROTOCOL(h64) {
     uint64_t u64 = tvb_get_uint64(tvb, offset, dissector->settings->endian);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%lu", u64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GUINT64_FORMAT, u64);
     if (tree)
         add_name(
             proto_tree_add_uint64(tree, dissector->settings->hf_indexes[hf_hint64], tvb, offset, 8, u64),
@@ -175,7 +175,7 @@ DISSECT_PROTOCOL(i32r) {
 
 DISSECT_PROTOCOL(i64r) {
     int64_t i64 = tvb_get_int64(tvb, offset, dissector->settings->endian + ENC_LITTLE_ENDIAN);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%ld", i64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GINT64_FORMAT, i64);
     if (tree)
         add_name(
             proto_tree_add_int64(tree, dissector->settings->hf_indexes[hf_int64], tvb, offset, 8, i64),
@@ -208,7 +208,7 @@ DISSECT_PROTOCOL(u32r) {
 
 DISSECT_PROTOCOL(u64r) {
     uint64_t u64 = tvb_get_uint64(tvb, offset, dissector->settings->endian + ENC_LITTLE_ENDIAN);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%lu", u64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GUINT64_FORMAT, u64);
     if (tree)
         add_name(proto_tree_add_uint64(tree, dissector->settings->hf_indexes[hf_uint64], tvb, offset, 8, u64),
                  name);
@@ -239,7 +239,7 @@ DISSECT_PROTOCOL(h32r) {
 
 DISSECT_PROTOCOL(h64r) {
     uint64_t u64 = tvb_get_uint64(tvb, offset, dissector->settings->endian + ENC_LITTLE_ENDIAN);
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%lu", u64);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GUINT64_FORMAT, u64);
     if (tree)
         add_name(
             proto_tree_add_uint64(tree, dissector->settings->hf_indexes[hf_hint64], tvb, offset, 8, u64),
@@ -293,7 +293,7 @@ DISSECT_PROTOCOL(varlong) {
         int64_t result;
         int32_t length = read_var_long(tvb, offset, &result);
         if (length < 0) return add_invalid_data(dissector, tree, tvb, offset, name, "Invalid VarLong");
-        if (value) *value = wmem_strdup_printf(packet_alloc, "%ld", result);
+        if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GINT64_FORMAT, result);
         if (tree)
             add_name(
                 proto_tree_add_int64(tree, dissector->settings->hf_indexes[hf_varlong], tvb, offset, length, result),
@@ -305,7 +305,7 @@ DISSECT_PROTOCOL(varlong) {
         uint64_t result;
         int32_t length = read_unsigned_var_long(tvb, offset, &result);
         if (length < 0) return add_invalid_data(dissector, tree, tvb, offset, name, "Invalid VarLong");
-        if (value) *value = wmem_strdup_printf(packet_alloc, "%lu", result);
+        if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GUINT64_FORMAT, result);
         if (tree)
             add_name(
                 proto_tree_add_uint64(tree, dissector->settings->hf_indexes[hf_varlong], tvb, offset, length, result),
@@ -319,7 +319,7 @@ DISSECT_PROTOCOL(zigzag64) {
     int64_t result;
     int32_t length = read_zigzag_int64(tvb, offset, &result);
     if (length < 0) return add_invalid_data(dissector, tree, tvb, offset, name, "Invalid Zigzag64");
-    if (value) *value = wmem_strdup_printf(packet_alloc, "%ld", result);
+    if (value) *value = wmem_strdup_printf(packet_alloc, "%" G_GINT64_FORMAT, result);
     if (tree)
         add_name(
             proto_tree_add_int64(tree, dissector->settings->hf_indexes[hf_zigzag64], tvb, offset, length, result),
@@ -608,7 +608,7 @@ DISSECT_PROTOCOL(array) {
 
     if (tree)
         tree = proto_tree_add_subtree_format(
-            tree, tvb, offset, 0, dissector->settings->ett_tree, nullptr, "%s (%ld entries)", name, parsed_count
+            tree, tvb, offset, 0, dissector->settings->ett_tree, nullptr, "%s (%" G_GINT64_FORMAT " entries)", name, parsed_count
         );
     for (int i = 0; i < parsed_count; i++) {
         char *name_format = wmem_strdup_printf(packet_alloc, "%s[%d]", name, i);
@@ -739,7 +739,7 @@ DISSECT_PROTOCOL(bitfield) {
                     packet_saves, bit_field->save_name,
                     wmem_strdup_printf(
                         packet_alloc,
-                        bit_field->signed_number ? "%ld" : "%lu",
+                        bit_field->signed_number ? "%" G_GINT64_FORMAT : "%" G_GUINT64_FORMAT,
                         bit_field->signed_number ? *(int64_t *) &u64 : u64
                     )
                 );

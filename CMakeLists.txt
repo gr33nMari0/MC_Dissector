@@ -125,6 +125,10 @@ list(GET VERSION_LIST 1 wireshark_VERSION_MINOR)
 message(STATUS "WireShark version: ${wireshark_VERSION_MAJOR}.${wireshark_VERSION_MINOR}")
 
 set_target_properties(MC_Dissector PROPERTIES OUTPUT_NAME "mcdissector" PREFIX "")
+if (APPLE)
+    # Wireshark only loads plugins named *.so on macOS, CMake would name the module *.dylib
+    set_target_properties(MC_Dissector PROPERTIES SUFFIX ".so")
+endif ()
 install(
         TARGETS MC_Dissector
         LIBRARY DESTINATION "wireshark/plugins/${wireshark_VERSION_MAJOR}.${wireshark_VERSION_MINOR}/epan"

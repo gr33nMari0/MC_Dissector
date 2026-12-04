@@ -59,7 +59,7 @@ gchar **find_encryption_key_salt(gchar *salt_str) {
     errno = 0;
     uint64_t salt = strtoull(salt_str, nullptr, 10);
     if (errno != 0) return nullptr;
-    gchar *search_str = g_strdup_printf("S%lx", salt);
+    gchar *search_str = g_strdup_printf("S%" G_GINT64_MODIFIER "x", salt);
     gchar **matched = match_secret_key_and_iv(search_str, content);
     if (matched) {
         g_free(search_str);

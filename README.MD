@@ -152,6 +152,20 @@ Building this project requires Wireshark source code with configured dependencie
 
 You need to install the corresponding libraries in the system package manager, and ensure that the `cmake` build tool is available so that you can directly use cmake to compile.
 
+## How To Build Projects (macOS)
+
+Install the dependencies with Homebrew, then build with CMake:
+
+```shell
+brew install wireshark cjson libgcrypt glib cmake pkg-config
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+Copy `build/mcdissector.so` into the personal plugin folder shown in `About Wireshark > Folders > Personal Plugins`
+(e.g. `~/.local/lib/wireshark/plugins/<version>/epan`). The plugin must be built against the same Wireshark
+version it is loaded into.
+
 ## License
 
 The MC_Dissector project is mainly under the GPL-2.0 License.

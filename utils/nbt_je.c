@@ -26,7 +26,7 @@ static void je_tag_parse_to_string(
             break;
         case TAG_LONG:
             *length = 8;
-            *text = wmem_strdup_printf(pinfo->pool, "<l>: %ld", tvb_get_int64(tvb, offset_g, ENC_BIG_ENDIAN));
+            *text = wmem_strdup_printf(pinfo->pool, "<l>: %" G_GINT64_FORMAT, tvb_get_int64(tvb, offset_g, ENC_BIG_ENDIAN));
             break;
         case TAG_FLOAT:
             *length = 4;
@@ -60,7 +60,7 @@ static void je_tag_parse_to_string(
                 else
                     g_ptr_array_add(
                         array, g_strdup_printf(
-                            "%ld",
+                            "%" G_GINT64_FORMAT,
                             tvb_get_int64(tvb, offset_g + 4 + i * 8, ENC_BIG_ENDIAN)
                         )
                     );
