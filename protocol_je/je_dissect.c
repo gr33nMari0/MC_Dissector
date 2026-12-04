@@ -24,9 +24,8 @@ void proto_reg_handoff_mcje() {
 
 static void sub_dissect_je(
     tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, mc_frame_data *frame_data,
-    mc_protocol_context *ctx, const bool is_server, const bool visited
+    mc_protocol_context *ctx, const je_state state, const bool is_server, const bool visited
 ) {
-    je_state state = is_server ? frame_data->server_state : frame_data->client_state;
     switch (state) {
         case HANDSHAKE:
         case STATUS:
@@ -84,6 +83,19 @@ static void dissect_je_core(
     mc_frame_data *frame_data = p_get_proto_data(wmem_file_scope(), pinfo, proto_mcje, 0);
     mcje_frame_data *protocol_frame = frame_data->protocol_data;
 
+    // A single TCP segment can carry several MC packets, and one of them may switch the connection state
+    // (e.g. intention followed by status_request, or login_acknowledged followed by configuration packets).
+    // Snapshot the state per packet on the first pass so later packets in the frame (and revisits) use the
+    // state that was actually in effect for them instead of the state at the start of the frame.
+    const uint32_t packet_key = ((uint32_t) pinfo->curr_proto_layer_num << 16) | (uint32_t) (packet_count + 1);
+    mc_frame_data *packet_state = p_get_proto_data(wmem_file_scope(), pinfo, proto_mcje, packet_key);
+    if (!packet_state) {
+        packet_state = wmem_new0(wmem_file_scope(), mc_frame_data);
+        packet_state->client_state = ctx->client_state;
+        packet_state->server_state = ctx->server_state;
+        p_add_proto_data(wmem_file_scope(), pinfo, proto_mcje, packet_key, packet_state);
+    }
+
     proto_tree *mcje_tree = nullptr;
     if (tree) {
         proto_item *ti = proto_tree_add_item(tree, proto_mcje, tvb, 0, -1, FALSE);
@@ -91,7 +103,7 @@ static void dissect_je_core(
         proto_tree_add_uint(mcje_tree, hf_packet_length_je, tvb, offset - packet_len_len, packet_len_len, len);
         proto_item_append_text(
             ti, ", Client State: %s, Server State: %s",
-            JE_STATE_NAME[frame_data->client_state], JE_STATE_NAME[frame_data->server_state]
+            JE_STATE_NAME[packet_state->client_state], JE_STATE_NAME[packet_state->server_state]
         );
     }
 
@@ -130,13 +142,14 @@ static void dissect_je_core(
     }
 
     bool is_server = addresses_equal(&pinfo->dst, &ctx->server_address) && pinfo->destport == ctx->server_port;
+    const je_state state = is_server ? packet_state->server_state : packet_state->client_state;
     if (tree) {
         proto_item *packet_item = proto_tree_add_item(mcje_tree, proto_mcje, new_tvb, 0, -1, FALSE);
         proto_item_set_text(packet_item, "Minecraft JE Packet");
         proto_tree *sub_mcje_tree = proto_item_add_subtree(packet_item, ett_proto_je);
-        sub_dissect_je(new_tvb, pinfo, sub_mcje_tree, frame_data, ctx, is_server, pinfo->fd->visited);
+        sub_dissect_je(new_tvb, pinfo, sub_mcje_tree, frame_data, ctx, state, is_server, pinfo->fd->visited);
     } else {
-        sub_dissect_je(new_tvb, pinfo, nullptr, frame_data, ctx, is_server, pinfo->fd->visited);
+        sub_dissect_je(new_tvb, pinfo, nullptr, frame_data, ctx, state, is_server, pinfo->fd->visited);
     }
 }
 
