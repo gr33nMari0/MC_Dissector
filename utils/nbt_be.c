@@ -24,7 +24,7 @@ static void be_tag_parse_to_string(
         case TAG_LONG:
             int64_t result_l;
             *length = read_zigzag_int64(tvb, offset_g, &result_l);
-            *text = wmem_strdup_printf(pinfo->pool, "<l>: %ld", result_l);
+            *text = wmem_strdup_printf(pinfo->pool, "<l>: %" G_GINT64_FORMAT, result_l);
             break;
         case TAG_FLOAT:
             *length = 4;
